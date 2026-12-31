@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StayEase Hotel{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <header class="navbar">
+        <a class="logo" href="{{ url_for('index') }}">Stay<span>Ease</span></a>
+
+        <nav>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('rooms') }}">Our Rooms</a>
+            <a href="{{ url_for('facilities') }}">Facilities</a>
+            <a href="{{ url_for('about') }}">About Us</a>
+            <a href="{{ url_for('contact') }}">Contact</a>
+
+            {% if session.get('admin_id') %}
+            <span class="welcome">
+                Hi, {{ session.get('admin_name') }}
+            </span>
+            <a class="nav-button" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a class="nav-button" href="{{ url_for('admin_logout') }}">Logout</a>
+
+            {% elif session.get('user_id') %}
+            <span class="welcome">
+                Hi, {{ session.get('user_name') }}
+            </span>
+            <a class="nav-button" href="{{ url_for('profile') }}">My Profile</a>
+            <a class="nav-button" href="{{ url_for('logout') }}">Logout</a>
+
+            {% else %}
+            <a class="nav-button" href="{{ url_for('login') }}">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container notices">
+        {% for category, message in messages %}
+        <div class="notice {{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+    <footer>
+        <div class="container footer-inner">
+            <a class="logo footer-logo" href="{{ url_for('index') }}">Stay<span>Ease</span></a>
+            <p>Comfort, elegance and hospitality.</p>
+            <p>© 2026 StayEase Hotel. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

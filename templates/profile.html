@@ -1,0 +1,511 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | StayEase{% endblock %}
+
+{% block content %}
+
+<style>
+    .profile-page {
+        min-height: 80vh;
+        padding: 55px 20px;
+        background: #faf8f3;
+    }
+
+    .profile-page .container {
+        max-width: 1150px;
+        margin: auto;
+    }
+
+    .profile-heading {
+        margin-bottom: 35px;
+    }
+
+    .profile-eyebrow {
+        color: #b08c42;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        margin-bottom: 8px;
+    }
+
+    .profile-heading h1 {
+        color: #173f35;
+        font-size: 36px;
+        margin: 0 0 10px;
+    }
+
+    .profile-heading>p:last-child {
+        color: #777;
+    }
+
+    .profile-layout {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 28px;
+        align-items: start;
+    }
+
+    .profile-card,
+    .booking-card {
+        background: #fff;
+        border-radius: 15px;
+        padding: 28px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, .06);
+    }
+
+    .profile-card {
+        text-align: center;
+    }
+
+    .profile-avatar {
+        width: 85px;
+        height: 85px;
+        margin: 0 auto 18px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #173f35;
+        color: white;
+        font-size: 34px;
+        font-weight: 700;
+    }
+
+    .profile-card h2 {
+        color: #173f35;
+        margin-bottom: 7px;
+    }
+
+    .profile-email {
+        color: #888;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-divider {
+        height: 1px;
+        background: #eee;
+        margin: 25px 0;
+    }
+
+    .profile-detail {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        text-align: left;
+        margin-bottom: 20px;
+    }
+
+    .profile-detail span {
+        color: #888;
+        font-size: 13px;
+    }
+
+    .profile-detail strong {
+        color: #173f35;
+    }
+
+    .profile-logout {
+        display: block;
+        text-decoration: none;
+        padding: 12px;
+        border: 1px solid #173f35;
+        border-radius: 8px;
+        color: #173f35;
+        font-weight: 600;
+        margin-top: 25px;
+        transition: .3s;
+    }
+
+    .profile-logout:hover {
+        background: #173f35;
+        color: white;
+    }
+
+    .booking-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .booking-heading h2 {
+        color: #173f35;
+        margin: 0;
+    }
+
+    .profile-book-btn {
+        display: inline-block;
+        padding: 11px 17px;
+        background: #173f35;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: .3s;
+    }
+
+    .profile-book-btn:hover {
+        background: #b08c42;
+        color: white;
+    }
+
+    .booking-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .booking-card {
+        border: 1px solid #eee;
+        padding: 23px;
+    }
+
+    .booking-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 23px;
+    }
+
+    .booking-top h3 {
+        color: #173f35;
+        margin: 0 0 6px;
+    }
+
+    .booking-top p {
+        color: #888;
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .booking-status {
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        white-space: nowrap;
+        background: #fff4d6;
+        color: #956c13;
+    }
+
+    .booking-status.confirmed,
+    .booking-status.completed {
+        background: #e5f5e9;
+        color: #207443;
+    }
+
+    .booking-status.cancelled {
+        background: #fde8e7;
+        color: #b42318;
+    }
+
+    .booking-dates {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        padding: 18px 0;
+        border-top: 1px solid #eee;
+        border-bottom: 1px solid #eee;
+    }
+
+    .booking-dates div,
+    .booking-bottom div {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .booking-dates span,
+    .booking-bottom span {
+        color: #999;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .booking-dates strong {
+        color: #173f35;
+        font-size: 13px;
+    }
+
+    .booking-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding-top: 18px;
+    }
+
+    .booking-bottom p {
+        color: #777;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .booking-price {
+        color: #b08c42;
+        font-size: 19px;
+    }
+
+    .booking-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 18px;
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+    }
+
+    .cancel-booking-btn {
+        padding: 11px 22px;
+        background: white;
+        color: #b42318;
+        border: 1px solid #b42318;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .3s;
+    }
+
+    .cancel-booking-btn:hover {
+        background: #b42318;
+        color: white;
+    }
+
+    .empty-bookings {
+        text-align: center;
+        padding: 55px 20px;
+        background: white;
+        border-radius: 15px;
+    }
+
+    .empty-icon {
+        font-size: 45px;
+        color: #b08c42;
+        margin-bottom: 15px;
+    }
+
+    .empty-bookings h3 {
+        color: #173f35;
+    }
+
+    .empty-bookings p {
+        color: #888;
+        margin-bottom: 22px;
+    }
+
+    @media(max-width: 800px) {
+        .profile-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-heading {
+            flex-wrap: wrap;
+        }
+    }
+
+    @media(max-width: 500px) {
+        .profile-page {
+            padding: 35px 12px;
+        }
+
+        .profile-heading h1 {
+            font-size: 29px;
+        }
+
+        .profile-card,
+        .booking-card {
+            padding: 20px;
+        }
+
+        .booking-dates {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-top {
+            flex-direction: column;
+        }
+
+        .booking-bottom {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<section class="profile-page">
+
+    <div class="container">
+
+        <div class="profile-heading">
+            <p class="profile-eyebrow">STAYEASE MEMBER</p>
+            <h1>My Profile</h1>
+            <p>Manage your account and view your hotel reservations.</p>
+        </div>
+
+        <div class="profile-layout">
+
+            <!-- USER PROFILE -->
+            <div class="profile-card">
+
+                <div class="profile-avatar">
+                    {{ user.name[0]|upper if user.name else 'U' }}
+                </div>
+
+                <h2>{{ user.name }}</h2>
+
+                <p class="profile-email">
+                    {{ user.email }}
+                </p>
+
+                <div class="profile-divider"></div>
+
+                <div class="profile-detail">
+                    <span>Member Since</span>
+
+                    <strong>
+                        {{ user.created_at.strftime('%d %b %Y')
+                        if user.created_at else 'N/A' }}
+                    </strong>
+                </div>
+
+                <a class="profile-logout" href="{{ url_for('logout') }}">
+                    Logout
+                </a>
+
+            </div>
+
+            <!-- BOOKING HISTORY -->
+            <div class="booking-section">
+
+                <div class="booking-heading">
+
+                    <div>
+                        <p class="profile-eyebrow">YOUR STAYS</p>
+                        <h2>Booking History</h2>
+                    </div>
+
+                    <a class="profile-book-btn" href="{{ url_for('rooms') }}">
+                        Explore Rooms
+                    </a>
+
+                </div>
+
+                {% if bookings %}
+
+                <div class="booking-list">
+
+                    {% for booking in bookings %}
+
+                    <div class="booking-card">
+
+                        <div class="booking-top">
+
+                            <div>
+                                <h3>{{ booking.room_name }}</h3>
+                                <p>{{ booking.room_type }} Room</p>
+                            </div>
+
+                            <span class="booking-status {{ booking.booking_status|lower }}">
+                                {{ booking.booking_status|title }}
+                            </span>
+
+                        </div>
+
+                        <div class="booking-dates">
+
+                            <div>
+                                <span>CHECK-IN</span>
+                                <strong>
+                                    {{ booking.check_in.strftime('%d %b %Y') }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>CHECK-OUT</span>
+                                <strong>
+                                    {{ booking.check_out.strftime('%d %b %Y') }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>GUESTS</span>
+                                <strong>{{ booking.guests }}</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="booking-bottom">
+
+                            <div>
+                                <span>Booking #{{ booking.id }}</span>
+
+                                <p>
+                                    Payment:
+                                    {{ booking.payment_status|title }}
+                                </p>
+                            </div>
+
+                            <strong class="booking-price">
+                                ₹{{ "%.2f"|format(booking.total_price|float) }}
+                            </strong>
+
+                        </div>
+
+                        <!-- CANCEL BOOKING BUTTON -->
+                        {% if booking.booking_status|lower not in ['cancelled', 'completed', 'checked_in'] %}
+
+                        <div class="booking-actions">
+
+                            <form method="POST" action="{{ url_for('cancel_booking', booking_id=booking.id) }}"
+                                onsubmit="return confirm('Are you sure you want to cancel booking #{{ booking.id }}?');">
+
+                                <button type="submit" class="cancel-booking-btn">
+                                    Cancel Booking
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
+                <div class="empty-bookings">
+
+                    <div class="empty-icon">⌂</div>
+
+                    <h3>No bookings yet</h3>
+
+                    <p>
+                        Your reservations will appear here
+                        after you book your first stay.
+                    </p>
+
+                    <a href="{{ url_for('rooms') }}" class="profile-book-btn">
+                        Discover Our Rooms
+                    </a>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

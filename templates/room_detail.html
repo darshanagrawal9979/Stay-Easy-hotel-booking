@@ -1,0 +1,748 @@
+{% extends "base.html" %}
+
+{% block title %}{{ room.room_name }} | StayEase{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --gold: #c49a52;
+        --dark: #17263c;
+        --cream: #faf8f3;
+        --text: #555;
+    }
+
+    .room-detail-page {
+        background: var(--cream);
+        padding-bottom: 70px;
+        min-height: 100vh;
+    }
+
+    .room-container {
+        width: 90%;
+        max-width: 1250px;
+        margin: auto;
+    }
+
+    .room-breadcrumb {
+        padding: 25px 0;
+        color: #777;
+        font-size: 14px;
+    }
+
+    .room-breadcrumb a {
+        color: var(--gold);
+        text-decoration: none;
+    }
+
+    .room-heading {
+        margin-bottom: 25px;
+    }
+
+    .room-heading h1 {
+        font-size: 38px;
+        color: var(--dark);
+        margin-bottom: 10px;
+    }
+
+    .room-heading p {
+        color: #777;
+        font-size: 15px;
+    }
+
+    /* IMAGE GALLERY */
+
+    .gallery-wrapper {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 15px;
+        margin-bottom: 40px;
+    }
+
+    .main-image-box {
+        position: relative;
+        height: 480px;
+        overflow: hidden;
+        border-radius: 15px;
+        background: #eee;
+    }
+
+    .main-image-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        cursor: pointer;
+        transition: 0.4s;
+    }
+
+    .main-image-box img:hover {
+        transform: scale(1.02);
+    }
+
+    .gallery-side {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .thumbnail {
+        width: 100%;
+        height: 100%;
+        min-height: 120px;
+        object-fit: cover;
+        border-radius: 12px;
+        cursor: pointer;
+        border: 3px solid transparent;
+        transition: 0.3s;
+    }
+
+    .thumbnail:hover,
+    .thumbnail.active {
+        border-color: var(--gold);
+        opacity: 0.85;
+    }
+
+    .gallery-more {
+        position: relative;
+        overflow: hidden;
+        border-radius: 12px;
+    }
+
+    .gallery-more::after {
+        content: "View Gallery";
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 29, 48, 0.65);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        pointer-events: none;
+    }
+
+    /* CONTENT */
+
+    .room-content-grid {
+        display: grid;
+        grid-template-columns: 1.7fr 1fr;
+        gap: 35px;
+    }
+
+    .room-info-card,
+    .booking-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.05);
+    }
+
+    .room-info-card h2 {
+        color: var(--dark);
+        font-size: 24px;
+        margin-bottom: 18px;
+    }
+
+    .room-description {
+        color: var(--text);
+        line-height: 1.9;
+        margin-bottom: 30px;
+    }
+
+    .room-features {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+        margin-bottom: 30px;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #444;
+        font-size: 14px;
+    }
+
+    .feature-icon {
+        width: 42px;
+        height: 42px;
+        background: #f7f1e6;
+        color: var(--gold);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+    }
+
+    .room-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 25px;
+        padding: 20px 0;
+        border-top: 1px solid #eee;
+        border-bottom: 1px solid #eee;
+        margin-bottom: 25px;
+    }
+
+    .meta-item {
+        color: #666;
+        font-size: 14px;
+    }
+
+    .meta-item strong {
+        display: block;
+        color: var(--dark);
+        font-size: 17px;
+        margin-top: 5px;
+    }
+
+    /* BOOKING CARD */
+
+    .booking-card {
+        height: fit-content;
+        position: sticky;
+        top: 25px;
+    }
+
+    .booking-price {
+        color: var(--gold);
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .booking-price small {
+        color: #777;
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .booking-note {
+        color: #888;
+        font-size: 13px;
+        margin-bottom: 25px;
+    }
+
+    .booking-divider {
+        border: 0;
+        border-top: 1px solid #eee;
+        margin: 20px 0;
+    }
+
+    .book-btn {
+        display: block;
+        width: 100%;
+        text-align: center;
+        padding: 15px;
+        background: var(--gold);
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: 0.3s;
+        box-sizing: border-box;
+    }
+
+    .book-btn:hover {
+        background: var(--dark);
+        color: white;
+    }
+
+    .back-btn {
+        display: block;
+        text-align: center;
+        margin-top: 15px;
+        color: var(--dark);
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    /* SLIDER BUTTONS */
+
+    .slider-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0, 0, 0, 0.55);
+        color: white;
+        border: none;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 20px;
+        z-index: 2;
+    }
+
+    .prev-btn {
+        left: 15px;
+    }
+
+    .next-btn {
+        right: 15px;
+    }
+
+    /* LIGHTBOX */
+
+    .lightbox {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.95);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .lightbox img {
+        max-width: 90%;
+        max-height: 85vh;
+        object-fit: contain;
+    }
+
+    .lightbox-close {
+        position: absolute;
+        top: 20px;
+        right: 35px;
+        color: white;
+        font-size: 40px;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    .lightbox-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        color: white;
+        font-size: 35px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 15px;
+    }
+
+    .lightbox-prev {
+        left: 15px;
+    }
+
+    .lightbox-next {
+        right: 15px;
+    }
+
+    .image-counter {
+        position: absolute;
+        bottom: 20px;
+        color: white;
+        font-size: 14px;
+    }
+
+    .empty-gallery {
+        height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eee;
+        color: #777;
+        border-radius: 12px;
+    }
+
+    @media(max-width: 850px) {
+        .gallery-wrapper {
+            grid-template-columns: 1fr;
+        }
+
+        .main-image-box {
+            height: 350px;
+        }
+
+        .gallery-side {
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: 100px;
+        }
+
+        .room-content-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-card {
+            position: static;
+        }
+    }
+
+    @media(max-width: 550px) {
+        .room-heading h1 {
+            font-size: 27px;
+        }
+
+        .room-container {
+            width: 94%;
+        }
+
+        .main-image-box {
+            height: 270px;
+        }
+
+        .gallery-side {
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: 100px 100px;
+        }
+
+        .room-features {
+            grid-template-columns: 1fr;
+        }
+
+        .room-info-card,
+        .booking-card {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="room-detail-page">
+
+    <div class="room-container">
+
+        <!-- BREADCRUMB -->
+
+        <div class="room-breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            /
+            <a href="{{ url_for('rooms') }}">Our Rooms</a>
+            /
+            {{ room.room_name }}
+        </div>
+
+        <!-- ROOM HEADING -->
+
+        <div class="room-heading">
+            <h1>{{ room.room_name }}</h1>
+
+            <p>
+                {{ room.category_name or room.room_type or 'Luxury Room' }}
+                &nbsp; | &nbsp;
+                Premium Stay Experience
+            </p>
+        </div>
+
+        <!-- IMAGE GALLERY -->
+
+        {% set gallery = room.gallery_images if room.gallery_images else [] %}
+
+        <div class="gallery-wrapper">
+
+            {% if gallery %}
+
+            <div class="main-image-box">
+
+                <button class="slider-btn prev-btn" type="button" onclick="changeImage(-1)">
+                    &#10094;
+                </button>
+
+                <img id="mainRoomImage" src="{{ url_for('static', filename=gallery[0]) }}" alt="{{ room.room_name }}"
+                    onclick="openLightbox()"
+                    onerror="this.onerror=null; this.src='https://placehold.co/1000x600?text=Room+Image';">
+
+                <button class="slider-btn next-btn" type="button" onclick="changeImage(1)">
+                    &#10095;
+                </button>
+
+            </div>
+
+            <div class="gallery-side" id="thumbnailGallery">
+
+                {% for image in gallery[:4] %}
+
+                <div class="{% if loop.index == 4 and gallery|length > 4 %}gallery-more{% endif %}">
+                    <img src="{{ url_for('static', filename=image) }}" alt="Room image {{ loop.index }}"
+                        class="thumbnail {% if loop.first %}active{% endif %}" onclick="showImage({{ loop.index0 }})"
+                        onerror="this.onerror=null; this.src='https://placehold.co/400x300?text=Room+Image';">
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-gallery">
+                No room images available.
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- ROOM DETAILS AND BOOKING -->
+
+        <div class="room-content-grid">
+
+            <div class="room-info-card">
+
+                <h2>About This Room</h2>
+
+                <p class="room-description">
+                    {{ room.description or 'Experience comfort and elegance in this beautifully designed room at
+                    StayEase Hotel. Enjoy a relaxing stay with a welcoming atmosphere and thoughtfully designed
+                    interiors.' }}
+                </p>
+
+                <div class="room-meta">
+
+                    <div class="meta-item">
+                        Room Type
+                        <strong>{{ room.room_type or 'Premium' }}</strong>
+                    </div>
+
+                    <div class="meta-item">
+                        Maximum Guests
+                        <strong>{{ room.capacity }} Guests</strong>
+                    </div>
+
+                    <div class="meta-item">
+                        Room Status
+                        <strong>{{ room.status|title }}</strong>
+                    </div>
+
+                </div>
+
+                <h2>Room Highlights</h2>
+
+                <div class="room-features">
+
+                    <div class="feature-item">
+                        <div class="feature-icon">❄</div>
+                        <span>Air Conditioning</span>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">📶</div>
+                        <span>Free Wi-Fi</span>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">🛏</div>
+                        <span>Comfortable Bedding</span>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">📺</div>
+                        <span>Television</span>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">🚿</div>
+                        <span>Private Bathroom</span>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">🛎</div>
+                        <span>Room Service</span>
+                    </div>
+
+                </div>
+
+                <p style="font-size:12px;color:#888;">
+                    Room highlights above are illustrative. Confirm actual
+                    amenities with your hotel before displaying them as guaranteed.
+                </p>
+
+            </div>
+
+            <!-- BOOKING CARD -->
+
+            <div class="booking-card">
+
+                <div class="booking-price">
+                    ₹{{ "{:,.0f}".format(room.price_per_night|float) }}
+                    <small>/ night</small>
+                </div>
+
+                <p class="booking-note">
+                    Price per room per night
+                </p>
+
+                <hr class="booking-divider">
+
+                <p>
+                    <strong>Room:</strong>
+                    {{ room.room_name }}
+                </p>
+
+                <p>
+                    <strong>Guests:</strong>
+                    Up to {{ room.capacity }}
+                </p>
+
+                <p>
+                    <strong>Availability:</strong>
+                    {{ room.status|title }}
+                </p>
+
+                <hr class="booking-divider">
+
+
+
+
+                {% if room.status == 'available' %}
+
+                {% if session.get('user_id') %}
+
+                <a href="{{ url_for('booking', room_id=room.id) }}" class="book-btn">
+                    Book Now &nbsp; →
+                </a>
+
+                {% else %}
+
+                <a href="{{ url_for('login') }}" class="book-btn">
+                    Login to Book &nbsp; →
+                </a>
+
+                {% endif %}
+
+                {% else %}
+
+                <button class="book-btn" type="button" disabled style="background:#999;cursor:not-allowed;">
+                    Room Not Available
+                </button>
+
+                {% endif %}
+
+                <a href="{{ url_for('rooms') }}" class="back-btn">
+                    ← Back to All Rooms
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- FULLSCREEN IMAGE LIGHTBOX -->
+
+<div class="lightbox" id="roomLightbox">
+
+    <button class="lightbox-close" type="button" onclick="closeLightbox()">
+        &times;
+    </button>
+
+    <button class="lightbox-btn lightbox-prev" type="button" onclick="changeImage(-1)">
+        &#10094;
+    </button>
+
+    <img id="lightboxImage" src="" alt="Room Gallery">
+
+    <button class="lightbox-btn lightbox-next" type="button" onclick="changeImage(1)">
+        &#10095;
+    </button>
+
+    <div class="image-counter" id="imageCounter"></div>
+
+</div>
+
+<script>
+    // Images received from Flask
+    const roomImages = {{ gallery | tojson }};
+
+    let currentImageIndex = 0;
+
+    const mainImage = document.getElementById("mainRoomImage");
+    const lightbox = document.getElementById("roomLightbox");
+    const lightboxImage = document.getElementById("lightboxImage");
+
+    function imageUrl(index) {
+        return "{{ url_for('static', filename='') }}" + roomImages[index];
+    }
+
+    function updateGallery() {
+
+        if (!roomImages.length) return;
+
+        const src = imageUrl(currentImageIndex);
+
+        if (mainImage) {
+            mainImage.src = src;
+        }
+
+        if (lightbox.style.display === "flex") {
+            lightboxImage.src = src;
+        }
+
+        document.querySelectorAll(".thumbnail").forEach((thumb, index) => {
+            thumb.classList.toggle(
+                "active",
+                index === currentImageIndex
+            );
+        });
+
+        const counter = document.getElementById("imageCounter");
+
+        if (counter) {
+            counter.textContent =
+                (currentImageIndex + 1) + " / " + roomImages.length;
+        }
+    }
+
+    function showImage(index) {
+        if (index < 0 || index >= roomImages.length) return;
+
+        currentImageIndex = index;
+        updateGallery();
+    }
+
+    function changeImage(direction) {
+        if (!roomImages.length) return;
+
+        currentImageIndex =
+            (currentImageIndex + direction + roomImages.length)
+            % roomImages.length;
+
+        updateGallery();
+    }
+
+    function openLightbox() {
+        if (!roomImages.length) return;
+
+        lightbox.style.display = "flex";
+        updateGallery();
+    }
+
+    function closeLightbox() {
+        lightbox.style.display = "none";
+    }
+
+    document.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+            closeLightbox();
+        }
+
+        if (lightbox.style.display === "flex") {
+
+            if (event.key === "ArrowRight") {
+                changeImage(1);
+            }
+
+            if (event.key === "ArrowLeft") {
+                changeImage(-1);
+            }
+        }
+
+    });
+
+    lightbox.addEventListener("click", function (event) {
+        if (event.target === lightbox) {
+            closeLightbox();
+        }
+    });
+</script>
+
+{% endblock %}

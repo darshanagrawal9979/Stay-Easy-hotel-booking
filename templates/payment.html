@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}Payment | StayEase{% endblock %}
+
+{% block content %}
+
+<style>
+    .payment-section {
+        min-height: 75vh;
+        padding: 55px 20px;
+        background: #faf8f3;
+    }
+
+    .payment-card {
+        max-width: 560px;
+        margin: auto;
+        padding: 35px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, .08);
+    }
+
+    .payment-card h1 {
+        color: #173f35;
+        margin-top: 0;
+    }
+
+    .payment-option {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 18px;
+        margin: 15px 0;
+        border: 1px solid #e5dfd1;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .payment-option:hover {
+        border-color: #b08c42;
+        background: #faf8f3;
+    }
+
+    .payment-option input {
+        width: 18px;
+        height: 18px;
+        accent-color: #173f35;
+    }
+
+    .payment-option strong {
+        color: #173f35;
+    }
+
+    .payment-option small {
+        display: block;
+        color: #777;
+        margin-top: 5px;
+    }
+
+    .pay-button {
+        width: 100%;
+        padding: 15px;
+        border: 0;
+        border-radius: 9px;
+        background: #173f35;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 15px;
+        transition: .2s;
+    }
+
+    .pay-button:hover {
+        background: #245748;
+    }
+
+    .pay-button:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+    .payment-total {
+        display: flex;
+        justify-content: space-between;
+        padding: 18px 0;
+        margin-top: 20px;
+        border-top: 1px solid #eee;
+        font-size: 20px;
+        font-weight: 700;
+        color: #b08c42;
+    }
+
+    .payment-message {
+        color: #b42318;
+        margin-top: 15px;
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .secure-note {
+        text-align: center;
+        color: #888;
+        font-size: 12px;
+        margin-top: 20px;
+    }
+</style>
+
+<section class="payment-section">
+
+    <div class="payment-card">
+
+        <h1>Complete Your Payment</h1>
+
+        <p>Choose your preferred payment method.</p>
+
+        <h3>{{ booking.room_name }}</h3>
+
+        <p>Booking Reference: #{{ booking.id }}</p>
+
+        <div class="payment-total">
+            <span>Total Amount</span>
+            <span>
+                ₹{{ "%.2f"|format(booking.total_price|float) }}
+            </span>
+        </div>
+
+        {% if razorpay_order_id %}
+
+        <button type="button" class="pay-button" id="rzp-button">
+            Pay ₹{{ "%.2f"|format(booking.total_price|float) }} Now
+        </button>
+
+        <p id="payment-message" class="payment-message"></p>
+
+        <p class="secure-note">
+            Secure payment powered by Razorpay.
+        </p>
+
+        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+
+                const paymentButton = document.getElementById("rzp-button");
+                const message = document.getElementById("payment-message");
+
+                if (typeof Razorpay === "undefined") {
+                    paymentButton.disabled = true;
+                    message.textContent =
+                        "Razorpay could not load. Check your internet connection.";
+                    return;
+                }
+
+                const options = {
+                    key: {{ razorpay_key_id| tojson
+            }},
+                amount: {{ amount| tojson }},
+                currency: "INR",
+
+                name: "StayEase Hotel",
+                description: "Room Booking Payment",
+
+                order_id: {{ razorpay_order_id| tojson }},
+
+                handler: async function (response) {
+
+                    message.style.color = "#173f35";
+                    message.textContent = "Verifying your payment...";
+                    paymentButton.disabled = true;
+
+                    try {
+
+                        const result = await fetch(
+                            "{{ url_for('verify_payment') }}",
+                            {
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type": "application/json"
+                                },
+
+                                body: JSON.stringify({
+
+                                    booking_id: {{ booking.id | tojson }},
+
+                            razorpay_payment_id:
+                            response.razorpay_payment_id,
+
+                            razorpay_order_id:
+                            response.razorpay_order_id,
+
+                            razorpay_signature:
+                            response.razorpay_signature
+                                        })
+                                    }
+                                );
+
+            const data = await result.json();
+
+            if (result.ok && data.success) {
+
+                message.style.color = "green";
+                message.textContent =
+                    "Payment successful! Redirecting...";
+
+                window.location.href =
+                    "{{ url_for('profile') }}";
+
+            } else {
+
+                paymentButton.disabled = false;
+
+                message.style.color = "#b42318";
+                message.textContent =
+                    data.message ||
+                    "Payment verification failed.";
+            }
+
+                            } catch (error) {
+
+                console.error(
+                    "Payment verification error:",
+                    error
+                );
+
+                paymentButton.disabled = false;
+
+                message.style.color = "#b42318";
+                message.textContent =
+                    "Unable to verify payment. Please try again.";
+            }
+                        },
+
+            modal: {
+                ondismiss: function () {
+
+                    paymentButton.disabled = false;
+
+                    message.textContent =
+                        "Payment was not completed. You can try again.";
+                }
+            },
+
+            theme: {
+                color: "#173f35"
+            }
+                    };
+
+            const razorpayCheckout = new Razorpay(options);
+
+            paymentButton.addEventListener("click", function () {
+
+                message.textContent = "";
+                paymentButton.disabled = true;
+
+                try {
+                    razorpayCheckout.open();
+                } catch (error) {
+                    console.error("Razorpay error:", error);
+                    paymentButton.disabled = false;
+                    message.textContent =
+                        "Unable to open Razorpay Checkout.";
+                }
+            });
+
+                });
+        </script>
+
+        {% else %}
+
+        <form method="POST">
+
+            <label class="payment-option">
+
+                <input type="radio" name="payment_method" value="razorpay" required>
+
+                <span>
+                    <strong>Online Payment</strong>
+                    <small>
+                        UPI, Debit Card, Credit Card and Net Banking
+                    </small>
+                </span>
+
+            </label>
+
+            <label class="payment-option">
+
+                <input type="radio" name="payment_method" value="cash" required>
+
+                <span>
+                    <strong>Pay at Hotel</strong>
+                    <small>
+                        Pay at the hotel reception during check-in.
+                    </small>
+                </span>
+
+            </label>
+
+            <button type="submit" class="pay-button">
+                Continue to Payment →
+            </button>
+
+        </form>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

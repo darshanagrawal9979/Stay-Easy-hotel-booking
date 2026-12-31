@@ -1,0 +1,61 @@
+
+{% extends "admin/base.html" %}
+{% block title %}Dashboard | StayEase{% endblock %}
+{% block heading %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<h1>Welcome back, {{ session.get('admin_name') }}</h1>
+<p class="muted">Here's the current overview of your hotel.</p>
+
+<div class="stats">
+    <div class="stat">
+        <span>Total Customers</span>
+        <h2>{{ total_users }}</h2>
+    </div>
+    <div class="stat">
+        <span>Total Rooms</span>
+        <h2>{{ total_rooms }}</h2>
+    </div>
+    <div class="stat">
+        <span>Total Bookings</span>
+        <h2>{{ total_bookings }}</h2>
+    </div>
+    <div class="stat">
+        <span>Recorded Paid Revenue</span>
+        <h2>₹{{ "%.2f"|format(revenue) }}</h2>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>Recent Bookings</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Room</th>
+                    <th>Check-in</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for b in recent_bookings %}
+                <tr>
+                    <td>#{{ b.id }}</td>
+                    <td>{{ b.customer_name }}</td>
+                    <td>{{ b.room_name }}</td>
+                    <td>{{ b.check_in.strftime('%d %b %Y') }}</td>
+                    <td>₹{{ "%.2f"|format(b.total_price) }}</td>
+                    <td>{{ b.booking_status|title }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6">No bookings yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p><a class="btn" href="{{ url_for('admin_bookings') }}">Manage Bookings</a></p>
+</div>
+{% endblock %}

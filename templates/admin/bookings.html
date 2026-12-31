@@ -1,0 +1,294 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Booking Management | StayEase{% endblock %}
+{% block heading %}Booking Management{% endblock %}
+
+{% block content %}
+
+<style>
+    .booking-page h1 {
+        font-size: 26px;
+        color: #172b3a;
+        margin-bottom: 8px;
+    }
+
+    .booking-page .muted {
+        color: #777;
+        margin-bottom: 25px;
+    }
+
+    .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, .05);
+    }
+
+    .table-wrap table {
+        width: 100%;
+        min-width: 1150px;
+        border-collapse: collapse;
+    }
+
+    .table-wrap th {
+        background: #172b3a;
+        color: #fff;
+        padding: 15px;
+        text-align: left;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .table-wrap td {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        color: #444;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .table-wrap tbody tr:hover {
+        background: #faf9f6;
+    }
+
+    .customer-info {
+        line-height: 1.7;
+    }
+
+    .customer-info strong {
+        color: #172b3a;
+    }
+
+    .customer-info small {
+        color: #888;
+    }
+
+    .inline-form {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .inline-form select {
+        padding: 9px 10px;
+        border: 1px solid #ddd;
+        border-radius: 7px;
+        background: #fff;
+        color: #333;
+        outline: none;
+        cursor: pointer;
+        min-width: 110px;
+    }
+
+    .inline-form select:focus {
+        border-color: #b89556;
+    }
+
+    .btn {
+        padding: 9px 14px;
+        background: #b89556;
+        color: #fff;
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .btn:hover {
+        background: #96733b;
+    }
+
+    .payment-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .payment-badge.paid {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .payment-badge.unpaid {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .empty-bookings {
+        text-align: center;
+        padding: 35px !important;
+        color: #888 !important;
+    }
+</style>
+
+<div class="booking-page">
+
+    <h1>All Reservations</h1>
+
+    <p class="muted">
+        Review reservations and manage booking and payment status.
+    </p>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Room</th>
+                    <th>Stay Dates</th>
+                    <th>Guests</th>
+                    <th>Total Amount</th>
+                    <th>Payment Status</th>
+                    <th>Booking Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for b in bookings %}
+
+                <tr>
+
+                    <!-- Booking ID -->
+                    <td>
+                        <strong>#{{ b.id }}</strong>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="customer-info">
+                            <strong>{{ b.customer_name }}</strong>
+                            <br>
+                            <small>{{ b.email }}</small>
+                        </div>
+                    </td>
+
+                    <!-- Room -->
+                    <td>
+                        {{ b.room_name or 'N/A' }}
+                    </td>
+
+                    <!-- Stay Dates -->
+                    <td>
+                        {{ b.check_in.strftime('%d %b %Y') }}
+                        <br>
+                        <span style="color:#999;">to</span>
+                        <br>
+                        {{ b.check_out.strftime('%d %b %Y') }}
+                    </td>
+
+                    <!-- Guests -->
+                    <td>
+                        {{ b.guests }}
+                    </td>
+
+                    <!-- Total -->
+                    <td>
+                        <strong>
+                            ₹{{ "%.2f"|format(b.total_price|float) }}
+                        </strong>
+                    </td>
+
+                    <!-- Payment Status -->
+                    <td>
+
+                        {% if (b.payment_status or '')|lower == 'paid' %}
+                        <span class="payment-badge paid">
+                            ✓ Paid
+                        </span>
+                        {% else %}
+                        <span class="payment-badge unpaid">
+                            ✕ Not Paid
+                        </span>
+                        {% endif %}
+
+                        <form method="POST" action="{{ url_for('admin_bookings') }}" class="inline-form"
+                            style="margin-top:10px;">
+
+                            <input type="hidden" name="booking_id" value="{{ b.id }}">
+
+                            <input type="hidden" name="update_type" value="payment">
+
+                            <select name="payment_status" required>
+
+                                <option value="paid" {% if (b.payment_status or '' )|lower=='paid' %} selected {% endif
+                                    %}>
+                                    Paid
+                                </option>
+
+                                <option value="unpaid" {% if (b.payment_status or '' )|lower !='paid' %} selected {%
+                                    endif %}>
+                                    Not Paid
+                                </option>
+
+                            </select>
+
+                            <button type="submit" class="btn">
+                                Save
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                    <!-- Booking Status -->
+                    <td>
+
+                        <form method="POST" action="{{ url_for('admin_bookings') }}" class="inline-form">
+
+                            <input type="hidden" name="booking_id" value="{{ b.id }}">
+
+                            <input type="hidden" name="update_type" value="booking">
+
+                            <select name="booking_status" required>
+
+                                {% for status in [
+                                'pending',
+                                'confirmed',
+                                'cancelled',
+                                'completed'
+                                ] %}
+
+                                <option value="{{ status }}" {% if b.booking_status==status %} selected {% endif %}>
+                                    {{ status|title }}
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                            <button type="submit" class="btn">
+                                Save
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8" class="empty-bookings">
+                        No reservations found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

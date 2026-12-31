@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block title %}Admin Login | StayEase{% endblock %}
+{% block login_content %}
+<div class="admin-login">
+    <h1>StayEase Admin</h1>
+    <p class="muted">Sign in to manage hotel operations.</p>
+    <form method="POST">
+        <label>Email address</label>
+        <input type="email" name="email" required autocomplete="username">
+
+        <label>Password</label>
+        <input type="password" name="password" required autocomplete="current-password">
+
+        <button class="btn" type="submit" style="width:100%">
+            Sign In
+        </button>
+    </form>
+    <p class="muted"><a href="{{ url_for('index') }}">Back to website</a></p>
+</div>
+{% endblock %}

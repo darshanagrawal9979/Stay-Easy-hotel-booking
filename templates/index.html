@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}StayEase | Luxury Hotel{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <p class="eyebrow">WELCOME TO STAYEASE</p>
+
+        <h1>
+            Discover Comfort.<br>
+            Experience Luxury.
+        </h1>
+
+        <p>
+            Beautiful rooms, exceptional hospitality,
+            and memorable stays.
+        </p>
+
+        <a class="button" href="{{ url_for('rooms') }}">
+            Explore Our Rooms →
+        </a>
+    </div>
+</section>
+
+
+<!-- Signature Rooms Section -->
+<section class="container section">
+
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">STAY IN STYLE</p>
+            <h2>Our Signature Rooms</h2>
+        </div>
+
+        <a href="{{ url_for('rooms') }}">
+            View All Rooms →
+        </a>
+    </div>
+
+    <div class="room-grid">
+
+        {% for room in featured_rooms %}
+
+        <article class="room-card">
+
+            {% if room.image %}
+            <img src="{{ url_for('static', filename=room.image) }}" alt="{{ room.room_name }}">
+            {% else %}
+            <div class="room-image-placeholder">
+                No Image Available
+            </div>
+            {% endif %}
+
+            <div class="room-body">
+
+                <span class="tag">
+                    {{ room.category_name or room.room_type or 'Luxury' }}
+                    Collection
+                </span>
+
+                <h3>{{ room.room_name }}</h3>
+
+                <p>
+                    {{ room.description or 'Enjoy a comfortable and luxurious stay.' }}
+                </p>
+
+                <p class="room-meta">
+                    Up to {{ room.capacity }} guests
+                </p>
+
+                <div class="room-bottom">
+
+                    <strong>
+                        ₹{{ "{:,.2f}".format(room.price_per_night|float) }}
+                        <small>/ night</small>
+                    </strong>
+
+                    <a class="button" href="{{ url_for('view_room', room_id=room.id) }}">
+                        View Room
+                    </a>
+
+                </div>
+
+            </div>
+
+        </article>
+
+        {% else %}
+
+        <p class="empty-message">
+            No rooms are currently available.
+            Please check back soon.
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- Promotional Section -->
+<section class="promo">
+
+    <div class="container">
+
+        <p class="eyebrow">YOUR PERFECT GETAWAY</p>
+
+        <h2>Make Every Moment Memorable.</h2>
+
+        <p>
+            Discover thoughtful comfort and
+            personalized hospitality.
+        </p>
+
+        <a class="button button-light" href="{{ url_for('rooms') }}">
+            Book Your Stay
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

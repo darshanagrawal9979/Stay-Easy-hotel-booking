@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+{% block title %}User Management | StayEase{% endblock %}
+{% block heading %}User Management{% endblock %}
+
+{% block content %}
+<h1>Customer Management</h1>
+<p class="muted">Search and review registered customer accounts.</p>
+
+<form method="GET" class="search-form">
+    <input type="search" name="q" value="{{ search }}" placeholder="Search by name or email">
+    <button class="btn" type="submit">Search</button>
+</form>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Bookings</th>
+                <th>Registered</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.id }}</td>
+                <td>{{ u.name }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.booking_count }}</td>
+                <td>
+                    {{ u.created_at.strftime('%d %b %Y')
+                    if u.created_at else 'N/A' }}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">No customers found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

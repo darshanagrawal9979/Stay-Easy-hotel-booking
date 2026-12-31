@@ -1,0 +1,617 @@
+{% extends "base.html" %}
+
+{% block title %}Our Rooms | StayEase{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ==============================
+       STAYEASE ROOMS PAGE
+    ============================== */
+
+    .rooms-page {
+        background: var(--cream, #f8f6f0);
+        color: var(--dark, #18352c);
+        padding-bottom: 70px;
+    }
+
+    /* Hero Banner */
+
+    .rooms-hero {
+        background:
+            linear-gradient(rgba(16, 37, 31, 0.82),
+                rgba(16, 37, 31, 0.72)),
+            url("https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1800") center/cover no-repeat;
+
+        min-height: 330px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 70px 20px;
+        color: white;
+    }
+
+    .rooms-hero .eyebrow {
+        color: #d5b56a;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        margin-bottom: 12px;
+    }
+
+    .rooms-hero h1 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(36px, 5vw, 55px);
+        font-weight: 500;
+        margin: 0 0 15px;
+    }
+
+    .rooms-hero p {
+        color: #e4e9e5;
+        font-size: 15px;
+        max-width: 550px;
+        line-height: 1.7;
+    }
+
+    /* Main Container */
+
+    .rooms-container {
+        width: 90%;
+        max-width: 1250px;
+        margin: auto;
+    }
+
+    /* Heading */
+
+    .rooms-heading {
+        text-align: center;
+        padding: 55px 0 30px;
+    }
+
+    .rooms-heading span {
+        color: #b99a55;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2.5px;
+    }
+
+    .rooms-heading h2 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(29px, 4vw, 42px);
+        font-weight: 500;
+        margin: 10px 0;
+        color: var(--dark, #18352c);
+    }
+
+    .rooms-heading p {
+        color: var(--muted, #777);
+        font-size: 14px;
+    }
+
+    /* Filter Panel */
+
+    .filter-panel {
+        background: white;
+        border: 1px solid var(--border, #e5e0d5);
+        border-radius: 8px;
+        padding: 24px;
+        margin-bottom: 35px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, .035);
+    }
+
+    .filter-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 18px;
+        align-items: end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .filter-group label {
+        color: var(--dark, #18352c);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .filter-group input,
+    .filter-group select {
+        width: 100%;
+        min-height: 46px;
+        padding: 11px 14px;
+        border: 1px solid var(--border, #ddd);
+        border-radius: 5px;
+        background: white;
+        color: #243b32;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .filter-group input:focus,
+    .filter-group select:focus {
+        border-color: #b99a55;
+        box-shadow: 0 0 0 2px rgba(185, 154, 85, .12);
+    }
+
+    .filter-btn {
+        min-height: 46px;
+        padding: 0 25px;
+        background: var(--green, #234b3d);
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .3s;
+    }
+
+    .filter-btn:hover {
+        background: var(--dark, #18352c);
+    }
+
+    .clear-filter {
+        display: inline-block;
+        margin-top: 15px;
+        color: #94783d;
+        font-size: 13px;
+        text-decoration: none;
+    }
+
+    .clear-filter:hover {
+        text-decoration: underline;
+    }
+
+    /* Room Count */
+
+    .room-results {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        color: var(--muted, #777);
+        font-size: 13px;
+    }
+
+    /* Room Grid */
+
+    .room-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 27px;
+    }
+
+    /* Room Card */
+
+    .room-card {
+        background: white;
+        border: 1px solid var(--border, #e5e0d5);
+        border-radius: 8px;
+        overflow: hidden;
+        transition: .3s ease;
+    }
+
+    .room-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, .09);
+    }
+
+    .room-image {
+        position: relative;
+        height: 235px;
+        overflow: hidden;
+        background: #e9e6df;
+    }
+
+    .room-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform .5s ease;
+    }
+
+    .room-card:hover .room-image img {
+        transform: scale(1.05);
+    }
+
+    .room-image-label {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background: #d5b56a;
+        color: #18352c;
+        padding: 7px 12px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        border-radius: 3px;
+    }
+
+    /* Room Details */
+
+    .room-content {
+        padding: 22px;
+    }
+
+    .room-category {
+        color: #a88948;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .room-content h3 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 23px;
+        font-weight: 500;
+        color: var(--dark, #18352c);
+        margin: 9px 0 12px;
+    }
+
+    .room-description {
+        color: var(--muted, #777);
+        font-size: 13px;
+        line-height: 1.7;
+        min-height: 44px;
+    }
+
+    .room-capacity {
+        color: var(--muted, #777);
+        font-size: 12px;
+        margin-top: 13px;
+    }
+
+    /* Room Footer */
+
+    .room-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding: 18px 22px;
+        border-top: 1px solid var(--border, #e5e0d5);
+    }
+
+    .room-price {
+        color: var(--green, #234b3d);
+        font-size: 21px;
+        font-weight: 700;
+        margin-right: auto;
+    }
+
+    .room-price small {
+        display: block;
+        color: var(--muted, #777);
+        font-size: 10px;
+        font-weight: 400;
+    }
+
+    .view-room-btn,
+    .booking-btn {
+        display: inline-block;
+        text-decoration: none;
+        text-align: center;
+        padding: 10px 13px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        transition: .3s;
+    }
+
+    .view-room-btn {
+        color: var(--green, #234b3d);
+        background: white;
+        border: 1px solid var(--green, #234b3d);
+    }
+
+    .view-room-btn:hover {
+        background: #f4f1e9;
+    }
+
+    .booking-btn {
+        color: white;
+        background: var(--green, #234b3d);
+        border: 1px solid var(--green, #234b3d);
+    }
+
+    .booking-btn:hover {
+        background: var(--dark, #18352c);
+    }
+
+    /* Empty State */
+
+    .no-rooms {
+        grid-column: 1 / -1;
+        text-align: center;
+        background: white;
+        padding: 65px 20px;
+        border: 1px solid var(--border, #e5e0d5);
+        border-radius: 8px;
+    }
+
+    .no-rooms h2 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 28px;
+        color: var(--dark, #18352c);
+    }
+
+    .no-rooms p {
+        color: var(--muted, #777);
+        font-size: 14px;
+    }
+
+    .no-rooms a {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 11px 22px;
+        background: var(--green, #234b3d);
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+    }
+
+    /* Responsive */
+
+    @media(max-width: 950px) {
+        .room-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .filter-form {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .filter-btn {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media(max-width: 600px) {
+        .rooms-container {
+            width: 92%;
+        }
+
+        .room-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-form {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-btn {
+            grid-column: auto;
+            width: 100%;
+        }
+
+        .rooms-hero {
+            min-height: 260px;
+            padding: 55px 15px;
+        }
+
+        .room-image {
+            height: 220px;
+        }
+
+        .room-footer {
+            gap: 9px;
+        }
+    }
+</style>
+
+<div class="rooms-page">
+
+    <!-- HERO SECTION -->
+
+
+    <div class="rooms-container">
+
+        <!-- PAGE HEADING -->
+
+        <div class="rooms-heading">
+
+            <span>THE STAYEASE COLLECTION</span>
+
+            <h2>Rooms & Suites</h2>
+
+            <p>
+                Explore our thoughtfully designed rooms for every kind of stay.
+            </p>
+
+        </div>
+
+
+        <!-- SEARCH AND CATEGORY FILTER -->
+
+        <div class="filter-panel">
+
+            <form class="filter-form" method="GET" action="{{ url_for('rooms') }}">
+
+                <!-- Search -->
+
+                <div class="filter-group">
+
+                    <label for="search">Search Rooms</label>
+
+                    <input type="text" id="search" name="search" placeholder="Search room name or type..."
+                        value="{{ search or '' }}">
+
+                </div>
+
+
+                <!-- Category Dropdown -->
+
+                <div class="filter-group">
+
+                    <label for="category">Filter by Category</label>
+
+                    <select id="category" name="category">
+
+                        <option value="All" {% if selected_category|string=='All' %}selected{% endif %}>
+                            All Rooms
+                        </option>
+
+                        {% for category in categories %}
+
+                        <option value="{{ category.id }}" {% if selected_category|string==category.id|string
+                            %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- Submit -->
+
+                <button type="submit" class="filter-btn">
+                    Apply Filter
+                </button>
+
+            </form>
+
+
+            {% if search or selected_category != 'All' %}
+
+            <a href="{{ url_for('rooms') }}" class="clear-filter">
+                Clear All Filters
+            </a>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- ROOM COUNT -->
+
+        <div class="room-results">
+
+            <span>
+                Showing {{ rooms|length }} available room(s)
+            </span>
+
+        </div>
+
+
+        <!-- ROOM COLLECTION -->
+
+        <div class="room-grid">
+
+            {% for room in rooms %}
+
+            <article class="room-card">
+
+                <!-- Room Image -->
+
+                <div class="room-image">
+
+                    {% if room.image %}
+
+                    <img src="{{ url_for('static', filename=room.image) }}" alt="{{ room.room_name }}" loading="lazy"
+                        onerror="this.onerror=null;this.src='https://placehold.co/600x400?text=StayEase+Room';">
+
+                    {% else %}
+
+                    <img src="https://placehold.co/600x400?text=StayEase+Room" alt="Room image unavailable"
+                        loading="lazy">
+
+                    {% endif %}
+
+                    <span class="room-image-label">
+                        {{ room.category_name or room.room_type or 'Luxury' }}
+                    </span>
+
+                </div>
+
+
+                <!-- Room Information -->
+
+                <div class="room-content">
+
+                    <span class="room-category">
+                        {{ room.category_name or room.room_type or 'StayEase Collection' }}
+                    </span>
+
+                    <h3>{{ room.room_name }}</h3>
+
+                    <p class="room-description">
+                        {{ room.description or 'Experience comfort and luxury at StayEase.' }}
+                    </p>
+
+                    <p class="room-capacity">
+                        Maximum {{ room.capacity }} guests
+                    </p>
+
+                </div>
+
+
+                <!-- Price and Buttons -->
+
+                <div class="room-footer">
+
+                    <div class="room-price">
+
+                        ₹{{ "{:,.0f}".format(room.price_per_night|float) }}
+
+                        <small>Per night</small>
+
+                    </div>
+
+
+                    <a href="{{ url_for('view_room', room_id=room.id) }}" class="view-room-btn">
+                        View Details
+                    </a>
+
+
+                    {% if session.get('user_id') %}
+
+                    <a href="{{ url_for('booking', room_id=room.id) }}" class="booking-btn">
+                        Book Now →
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+
+            {% else %}
+
+            <!-- No Rooms -->
+
+            <div class="no-rooms">
+
+                <h2>No Rooms Available</h2>
+
+                <p>
+                    We couldn't find any rooms matching your selection.
+                    Please try another category or search.
+                </p>
+
+                <a href="{{ url_for('rooms') }}">
+                    View All Rooms
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
