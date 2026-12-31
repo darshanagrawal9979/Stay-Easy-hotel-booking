@@ -5,7 +5,6 @@ import secrets
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from functools import wraps
-from urllib.parse import urlsplit
 
 import mysql.connector
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
@@ -99,7 +98,7 @@ def create_app(test_config=None):
         def wrapped(*args, **kwargs):
             if not session.get("user"):
                 flash("Please sign in to continue.", "warning")
-                return redirect(url_for("login", next=request.path))
+                return redirect(url_for("login"))
             return view(*args, **kwargs)
         return wrapped
 
@@ -245,12 +244,6 @@ def create_app(test_config=None):
             if user and check_password_hash(user["password_hash"], request.form.get("password", "")):
                 session.clear()
                 session["user"] = {"id": user["id"], "name": user["name"], "email": user["email"], "role": user["role"]}
-                next_url = request.args.get("next")
-                if (
-                    next_url and next_url.startswith("/") and not next_url.startswith("//")
-                    and "\\" not in next_url and not urlsplit(next_url).netloc
-                ):
-                    return redirect(next_url)
                 return redirect(url_for("index"))
             flash("Email or password was incorrect.", "danger")
         return render_template("login.html")
