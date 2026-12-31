@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% block admin_title %}Edit {{ room.name }}{% endblock %}
+{% block admin_content %}
+<div class="narrow-container">
+  <form class="form-card" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p class="eyebrow">ROOM DETAILS</p>
+    <label class="form-label" for="name">Room name</label>
+    <input class="form-control mb-3" id="name" name="name" value="{{ room.name }}" maxlength="120" required>
+    <label class="form-label" for="category_id">Category</label>
+    <select class="form-select mb-3" id="category_id" name="category_id" required>
+      {% for category in categories %}<option value="{{ category.id }}" {% if category.id == room.category_id %}selected{% endif %}>{{ category.name }}</option>{% endfor %}
+    </select>
+    <label class="form-label" for="price_per_night">Price per night (₹)</label>
+    <input class="form-control mb-3" id="price_per_night" name="price_per_night" type="number" min="1" step="0.01" value="{{ room.price_per_night }}" required>
+    <label class="form-label" for="capacity">Guest capacity</label>
+    <input class="form-control mb-3" id="capacity" name="capacity" type="number" min="1" max="50" value="{{ room.capacity }}" required>
+    <label class="form-label" for="image_url">Image URL</label>
+    <input class="form-control mb-3" id="image_url" name="image_url" type="url" maxlength="1000" value="{{ room.image_url }}">
+    <label class="form-label" for="description">Description</label>
+    <textarea class="form-control mb-3" id="description" name="description" rows="4">{{ room.description }}</textarea>
+    <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="featured" name="featured" {% if room.featured %}checked{% endif %}><label class="form-check-label" for="featured">Feature on home page</label></div>
+    <button class="btn btn-green">Save room</button>
+    <a class="btn btn-outline-green" href="{{ url_for('admin_rooms') }}">Back</a>
+  </form>
+</div>
+{% endblock %}

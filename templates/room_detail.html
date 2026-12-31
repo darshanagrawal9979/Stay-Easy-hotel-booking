@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ room.name }} — StayEase{% endblock %}
+{% block content %}
+<section class="section-pad"><div class="container">
+  <a class="back-link" href="{{ url_for('rooms') }}">← Back to stays</a>
+  <div class="row g-5 mt-1">
+    <div class="col-lg-7"><img class="detail-image" src="{{ room.image_url or url_for('static', filename='img/room-placeholder.svg') }}" alt="{{ room.name }}"><div class="detail-copy"><p class="eyebrow mt-4">{{ room.category_name }} · {{ room.capacity }} guests</p><h1>{{ room.name }}</h1><p>{{ room.description }}</p></div>
+      <div class="reviews"><h2>Guest notes</h2>{% for review in reviews %}<div class="review"><div class="d-flex justify-content-between"><strong>{{ review.guest_name }}</strong><span class="rating">{{ "★" * review.rating }}{{ "☆" * (5-review.rating) }}</span></div><p>{{ review.comment }}</p><small>{{ review.created_at.strftime("%b %d, %Y") }}</small></div>{% else %}<p class="subtle">No reviews yet. Be the first to share a note after your stay.</p>{% endfor %}
+      {% if current_user %}<form class="review-form" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h3>Leave a review</h3><label class="form-label" for="rating">Your rating</label><select class="form-select mb-3" id="rating" name="rating" required><option value="">Choose a rating</option>{% for score in range(5,0,-1) %}<option value="{{ score }}">{{ score }} out of 5</option>{% endfor %}</select><label class="form-label" for="review">Your note</label><textarea class="form-control mb-3" id="review" name="review" rows="3" maxlength="1500" required></textarea><button class="btn btn-green" type="submit">Share your review</button></form>{% endif %}</div>
+    </div>
+    <div class="col-lg-5"><aside class="booking-panel"><div class="d-flex align-items-baseline gap-2"><span class="detail-price">₹{{ "%.0f"|format(room.price_per_night) }}</span><span class="subtle">per night</span></div><hr><form action="{{ url_for('bookings') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="room_id" value="{{ room.id }}"><label class="form-label" for="arrival">Check in</label><input class="form-control mb-3" id="arrival" name="check_in" type="date" data-date-min required><label class="form-label" for="departure">Check out</label><input class="form-control mb-4" id="departure" name="check_out" type="date" data-checkout required><button class="btn btn-green btn-lg w-100" type="submit">Reserve this room</button><p class="booking-caption">You’ll review your stay details before payment.</p></form></aside></div>
+  </div>
+</div></section>
+{% endblock %}
