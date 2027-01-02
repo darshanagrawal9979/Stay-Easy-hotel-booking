@@ -1,0 +1,11 @@
+
+Flask
+gunicorn
+mysql-connector-python
+python-dotenv
+Werkzeug
+razorpay
+Jinja2
+itsdangerous
+click
+blinker
